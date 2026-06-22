@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text.Json.Serialization;
 
 namespace TwiceTwo.Models;
 
@@ -29,8 +28,10 @@ public partial class User
     public DateTime CreatedAt { get; set; }
 
     public bool IsActive { get; set; }
-    [JsonIgnore]
+
     public virtual ICollection<Activity> Activities { get; set; } = new List<Activity>();
-    [JsonIgnore]
+
+    public virtual ICollection<ActivityParticipant> ActivityParticipants { get; set; } = new List<ActivityParticipant>();
+
     public virtual ICollection<Interest> Interests { get; set; } = new List<Interest>();
 }

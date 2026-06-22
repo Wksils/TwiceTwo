@@ -51,6 +51,7 @@ builder.Services.AddDbContext<TwiceTwoContext>(options =>
 builder.Services.AddScoped<ICommonService<Activity, int>, ActivityService>();
 builder.Services.AddScoped<ICommonService<Interest, int>, InterestService>();
 builder.Services.AddScoped<ICommonService<User, int>, UserService>();
+builder.Services.AddScoped<ICommonService<ActivityParticipant, int>, ActivityParticipantService>();
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {

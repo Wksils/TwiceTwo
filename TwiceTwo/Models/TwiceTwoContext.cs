@@ -19,19 +19,21 @@ public partial class TwiceTwoContext : DbContext
 
     public virtual DbSet<Activity> Activities { get; set; }
 
+    public virtual DbSet<ActivityParticipant> ActivityParticipants { get; set; }
+
     public virtual DbSet<Interest> Interests { get; set; }
 
     public virtual DbSet<User> Users { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Server=localhost;Database=TwiceTwo;Trusted_Connection=True;TrustServerCertificate=True;");
+        => optionsBuilder.UseSqlServer("Server=localhost;DataBase=TwiceTwo;Trusted_Connection=True;TrustServerCertificate=True;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Activity>(entity =>
         {
-            entity.HasKey(e => e.ActivityId).HasName("PK__Activiti__482FBD63A057AA00");
+            entity.HasKey(e => e.ActivityId).HasName("PK__Activiti__482FBD63A36F023E");
 
             entity.Property(e => e.ActivityId).HasColumnName("activity_id");
             entity.Property(e => e.About).HasColumnName("about");
@@ -55,31 +57,51 @@ public partial class TwiceTwoContext : DbContext
 
             entity.HasOne(d => d.Organizer).WithMany(p => p.Activities)
                 .HasForeignKey(d => d.OrganizerId)
-                .HasConstraintName("FK__Activitie__organ__5BE2A6F2");
+                .HasConstraintName("FK__Activitie__organ__339FAB6E");
 
             entity.HasMany(d => d.Interests).WithMany(p => p.Activities)
                 .UsingEntity<Dictionary<string, object>>(
                     "ActivityInterest",
                     r => r.HasOne<Interest>().WithMany()
                         .HasForeignKey("InterestId")
-                        .HasConstraintName("FK__ActivityI__inter__5FB337D6"),
+                        .HasConstraintName("FK__ActivityI__inter__37703C52"),
                     l => l.HasOne<Activity>().WithMany()
                         .HasForeignKey("ActivityId")
-                        .HasConstraintName("FK__ActivityI__activ__5EBF139D"),
+                        .HasConstraintName("FK__ActivityI__activ__367C1819"),
                     j =>
                     {
-                        j.HasKey("ActivityId", "InterestId").HasName("PK__Activity__88DA1C99A57F45F1");
+                        j.HasKey("ActivityId", "InterestId").HasName("PK__Activity__88DA1C99E0CCC603");
                         j.ToTable("ActivityInterests");
                         j.IndexerProperty<int>("ActivityId").HasColumnName("activity_id");
                         j.IndexerProperty<int>("InterestId").HasColumnName("interest_id");
                     });
         });
 
+        modelBuilder.Entity<ActivityParticipant>(entity =>
+        {
+            entity.HasKey(e => new { e.ActivityId, e.UserId }).HasName("PK__Activity__A3B45E13797B2ADC");
+
+            entity.Property(e => e.ActivityId).HasColumnName("activity_id");
+            entity.Property(e => e.UserId).HasColumnName("user_id");
+            entity.Property(e => e.JoinedAt)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnName("joined_at");
+
+            entity.HasOne(d => d.Activity).WithMany(p => p.ActivityParticipants)
+                .HasForeignKey(d => d.ActivityId)
+                .HasConstraintName("FK__ActivityP__activ__3B40CD36");
+
+            entity.HasOne(d => d.User).WithMany(p => p.ActivityParticipants)
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK__ActivityP__user___3C34F16F");
+        });
+
         modelBuilder.Entity<Interest>(entity =>
         {
-            entity.HasKey(e => e.InterestId).HasName("PK__Interest__0F5A1FAD6F2CC7BB");
+            entity.HasKey(e => e.InterestId).HasName("PK__Interest__0F5A1FAD041179DD");
 
-            entity.HasIndex(e => e.Name, "UQ__Interest__72E12F1BCF24C7B9").IsUnique();
+            entity.HasIndex(e => e.Name, "UQ__Interest__72E12F1B7F3C3C8D").IsUnique();
 
             entity.Property(e => e.InterestId).HasColumnName("interest_id");
             entity.Property(e => e.Name)
@@ -89,11 +111,11 @@ public partial class TwiceTwoContext : DbContext
 
         modelBuilder.Entity<User>(entity =>
         {
-            entity.HasKey(e => e.UserId).HasName("PK__Users__B9BE370FA6E0E138");
+            entity.HasKey(e => e.UserId).HasName("PK__Users__B9BE370F17F1AECC");
 
-            entity.HasIndex(e => e.Email, "UQ__Users__AB6E61646F8C19ED").IsUnique();
+            entity.HasIndex(e => e.Email, "UQ__Users__AB6E616495E04B86").IsUnique();
 
-            entity.HasIndex(e => e.Username, "UQ__Users__F3DBC572B31167E7").IsUnique();
+            entity.HasIndex(e => e.Username, "UQ__Users__F3DBC572B36FD9C2").IsUnique();
 
             entity.Property(e => e.UserId).HasColumnName("user_id");
             entity.Property(e => e.Age).HasColumnName("age");
@@ -132,13 +154,13 @@ public partial class TwiceTwoContext : DbContext
                     "UserInterest",
                     r => r.HasOne<Interest>().WithMany()
                         .HasForeignKey("InterestId")
-                        .HasConstraintName("FK__UserInter__inter__5629CD9C"),
+                        .HasConstraintName("FK__UserInter__inter__2DE6D218"),
                     l => l.HasOne<User>().WithMany()
                         .HasForeignKey("UserId")
-                        .HasConstraintName("FK__UserInter__user___5535A963"),
+                        .HasConstraintName("FK__UserInter__user___2CF2ADDF"),
                     j =>
                     {
-                        j.HasKey("UserId", "InterestId").HasName("PK__UserInte__794B96F53836AAA3");
+                        j.HasKey("UserId", "InterestId").HasName("PK__UserInte__794B96F54C1D37F0");
                         j.ToTable("UserInterests");
                         j.IndexerProperty<int>("UserId").HasColumnName("user_id");
                         j.IndexerProperty<int>("InterestId").HasColumnName("interest_id");
