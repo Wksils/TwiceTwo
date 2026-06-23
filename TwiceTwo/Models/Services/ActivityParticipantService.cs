@@ -54,5 +54,5 @@ namespace TwiceTwo.Models.Services
             return result;
         }
     }
-}
+
 }
